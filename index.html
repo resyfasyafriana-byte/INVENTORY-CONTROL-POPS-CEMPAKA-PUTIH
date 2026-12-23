@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧁 DNA Inventory — Cempaka Putih</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #fdf8fb;
+      --pink: #ffd6e7;
+      --yellow: #fff3b0;
+      --blue: #cdeeff;
+      --mint: #d8f5e3;
+      --mint-deep: #166534;
+      --blue-deep: #0f4c81;
+      --text: #273043;
+      --muted: #64748b;
+      --line: #eadce6;
+      --shadow: 0 10px 26px rgba(155, 118, 146, 0.12);
+
+      /* Warna alert khusus biar cepat ketahuan mau abis & abis */
+      --low-bg: #ffe066;
+      --low-row: #fff9db;
+      --low-border: #e6a800;
+      --low-text: #5c3700;
+
+      --out-bg: #ff6b8b;
+      --out-row: #fff0f4;
+      --out-border: #d90429;
+      --out-text: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      padding: 18px;
+      background:
+        radial-gradient(circle at 8% 6%, var(--pink) 0%, transparent 36%),
+        radial-gradient(circle at 92% 10%, var(--blue) 0%, transparent 38%),
+        radial-gradient(circle at 50% 96%, var(--yellow) 0%, transparent 42%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .wrap { max-width: 1220px; margin: 0 auto; }
+
+    .hero {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--line);
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .logo-box {
+      width: 52px; height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--pink), var(--yellow), var(--blue));
+      border: 1.5px solid var(--line);
+      display: grid; place-items: center;
+      overflow: hidden; flex-shrink: 0;
+      font-size: 1.6rem;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    h1 { margin: 0; font-size: 1.38rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    input, select, button {
+      border-radius: 13px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      color: var(--text);
+      padding: 9px 13px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #8ecae6;
+      box-shadow: 0 0 0 3px rgba(205, 238, 255, 0.65);
+    }
+
+    button { cursor: pointer; font-weight: 700; transition: transform 0.12s ease, filter 0.15s ease; }
+    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-blue { background: var(--blue); border-color: #9ed7f5; color: #12486b; }
+    .btn-yellow { background: var(--yellow); border-color: #f3dc79; color: #6e4c00; }
+    .btn-deduct {
+      background: linear-gradient(135deg, var(--pink) 0%, var(--yellow) 100%);
+      border-color: #ebb7cf;
+      color: #3a2334;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+    }
+    .stat.s-total { background: linear-gradient(180deg, #ffffff 0%, #f5fbff 100%); border-color: #bfe4f8; }
+    .stat.s-out   { background: linear-gradient(180deg, #fff5f7 0%, #ffd6e0 100%); border-color: #ff6b8b; }
+    .stat.s-low   { background: linear-gradient(180deg, #fffdf0 0%, #fff099 100%); border-color: #e6a800; }
+    .stat.s-safe  { background: linear-gradient(180deg, #ffffff 0%, #f1fcf6 100%); border-color: #b7ebd0; }
+    .stat .k { color: var(--muted); font-size: 0.82rem; font-weight: 700; }
+    .stat .v { font-size: 1.55rem; font-weight: 900; margin-top: 4px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 12px; }
+    .toolbar input { flex: 1; min-width: 220px; background: rgba(255,255,255,0.95); }
+    .toolbar select { background: rgba(255,255,255,0.95); }
+
+    .table-wrap {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f2e6ef;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: linear-gradient(90deg, var(--pink) 0%, var(--yellow) 52%, var(--blue) 100%);
+      color: #273043;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    tbody tr:nth-child(even) td { background: var(--bg-soft); }
+    tbody tr:hover td { background: #eef8ff; }
+
+    /* Highlight baris mau abis & abis */
+    tbody tr.row-low td { background: var(--low-row); border-bottom-color: #f7dc79; }
+    tbody tr.row-low td:first-child { box-shadow: inset 5px 0 0 var(--low-border); }
+
+    tbody tr.row-out td { background: var(--out-row); border-bottom-color: #ffadc0; }
+    tbody tr.row-out td:first-child { box-shadow: inset 6px 0 0 var(--out-border); }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 900; letter-spacing: 0.01em;
+    }
+    .b-out {
+      background: var(--out-bg); color: var(--out-text);
+      border: 1.5px solid var(--out-border);
+      animation: pulseOut 1.4s ease-in-out infinite;
+    }
+    .b-low {
+      background: var(--low-bg); color: var(--low-text);
+      border: 1.5px solid var(--low-border);
+    }
+    .b-ok {
+      background: var(--mint); color: var(--mint-deep);
+      border: 1px solid #9de0ba;
+    }
+
+    @keyframes pulseOut {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .toast {
+      position: fixed; right: 18px; bottom: 18px;
+      background: #ffffff; border: 2px solid #f5b2d0;
+      color: var(--text); padding: 12px 16px; border-radius: 15px;
+      box-shadow: 0 12px 30px rgba(39, 48, 67, 0.18);
+      display: none; z-index: 50; max-width: 360px; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="brand">
+        <div class="logo-box">
+          <img src="./assets/logo.png" alt="Logo Cempaka Putih" onerror="this.style.display='none'; this.parentNode.textContent='🧁';" />
+        </div>
+        <div>
+          <h1>🧁 DNA Inventory — Cempaka Putih</h1>
+          <div class="sub">✨ AKTUAL (DISPLAY + BUFFER) • 🔥 0 = Abis • ⚠️⚡ ≤ Batas (UTENSIL 20 / UNIFORM 15)</div>
+        </div>
+      </div>
+      <div class="controls">
+        <input id="picInput" type="text" placeholder="🙋‍♀️ Nama PIC (opsional)" style="width: 180px;" />
+        <button class="btn-blue" id="refreshBtn" onclick="loadData()">🔄 Refresh</button>
+        <button class="btn-yellow" id="undoBtn" onclick="doUndo()">↩️ Undo</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat s-total"><div class="k">📦 Total Item</div><div class="v" id="stTotal" style="color: var(--blue-deep);">-</div></div>
+      <div class="stat s-out"><div class="k">🔥💀 Abis Banget</div><div class="v" id="stOut" style="color: #b5002c;">-</div></div>
+      <div class="stat s-low"><div class="k">⚠️⚡ Mau Abis</div><div class="v" id="stLow" style="color: var(--low-text);">-</div></div>
+      <div class="stat s-safe"><div class="k">🟢✨ Aman</div><div class="v" id="stSafe" style="color: var(--mint-deep);">-</div></div>
+    </div>
+
+    <div class="toolbar">
+      <input id="searchInput" type="text" placeholder="🔎 Cari nama aset..." oninput="render()" />
+      <select id="catFilter" onchange="render()">
+        <option value="ALL">🗂️ Semua Kategori</option>
+        <option value="UTENSIL">🧰 UTENSIL (≤ 20)</option>
+        <option value="UNIFORM">👕 UNIFORM (≤ 15)</option>
+      </select>
+      <select id="statusFilter" onchange="render()">
+        <option value="ALL">🚦 Semua Status</option>
+        <option value="OUT_OF_STOCK">🔥💀 Abis Banget</option>
+        <option value="LOW_STOCK">⚠️⚡ Mau Abis</option>
+        <option value="SAFE">🟢✨ Aman</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>🏷️ Nama Aset</th>
+            <th>🗂️ Kategori</th>
+            <th class="num">📊 ESB</th>
+            <th class="num">➖ DEDUC</th>
+            <th class="num">🧾 IJ</th>
+            <th class="num">🪞 DISPLAY</th>
+            <th class="num">📦 BUFFER</th>
+            <th class="num">🧮 AKTUAL</th>
+            <th class="num">⚖️ SELISIH</th>
+            <th>🚦 Status</th>
+            <th>🛠️ Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="12">⏳ Lagi narik data dari Google Sheets...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzXC8mvy354RLb5N75WCcF66QGODE6ffBeM05NnJVA6Xu--aejbhrQTgel9ddDW31WI/exec";
+    const LIMITS = { UTENSIL: 20, UNIFORM: 15 };
+    let items = [];
+    let busy = false;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
+
+    function normCat(cat) {
+      const c = String(cat || "").trim().toUpperCase();
+      return c.includes("UNIFORM") ? "UNIFORM" : "UTENSIL";
+    }
+
+    function computeStatus(cat, aktual) {
+      const n = Number(aktual || 0);
+      if (n <= 0) return "OUT_OF_STOCK";
+      const limit = LIMITS[normCat(cat)] ?? 15;
+      return n <= limit ? "LOW_STOCK" : "SAFE";
+    }
+
+    function statusBadge(code) {
+      if (code === "OUT_OF_STOCK") return `<span class="badge b-out">🔥💀 ABIS!</span>`;
+      if (code === "LOW_STOCK") return `<span class="badge b-low">⚠️⚡ MAU ABIS</span>`;
+      return `<span class="badge b-ok">🟢✨ AMAN</span>`;
+    }
+
+    function rowClass(code) {
+      if (code === "OUT_OF_STOCK") return "row-out";
+      if (code === "LOW_STOCK") return "row-low";
+      return "";
+    }
+
+    async function loadData() {
+      const btn = document.getElementById("refreshBtn");
+      btn.disabled = true;
+      try {
+        const res = await fetch(API_URL, { cache: "no-store" });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Gagal ambil data");
+        items = (json.data || []).map(it => {
+          const display = Number(it.display || 0);
+          const buffer = Number(it.buffer || 0);
+          const aktual = Number(it.aktual ?? (display + buffer));
+          const cat = normCat(it.kategori);
+          return {
+            ...it,
+            kategori: cat,
+            display,
+            buffer,
+            aktual,
+            computedStatus: computeStatus(cat, aktual)
+          };
+        });
+        updateStats();
+        render();
+        showToast(`✨ Data tersinkron (${items.length} item)`);
+      } catch (err) {
+        document.getElementById("tbody").innerHTML =
+          `<tr><td colspan="12">❌ Error: ${err.message}</td></tr>`;
+        showToast(`❌ ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function updateStats() {
+      const out = items.filter(x => x.computedStatus === "OUT_OF_STOCK").length;
+      const low = items.filter(x => x.computedStatus === "LOW_STOCK").length;
+      const safe = items.filter(x => x.computedStatus === "SAFE").length;
+      document.getElementById("stTotal").textContent = items.length;
+      document.getElementById("stOut").textContent = out;
+      document.getElementById("stLow").textContent = low;
+      document.getElementById("stSafe").textContent = safe;
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("catFilter").value;
+      const st = document.getElementById("statusFilter").value;
+
+      const filtered = items.filter(it => {
+        const matchQ = !q || String(it.namaAset || "").toLowerCase().includes(q);
+        const matchCat = cat === "ALL" || it.kategori === cat;
+        const matchSt = st === "ALL" || it.computedStatus === st;
+        return matchQ && matchCat && matchSt;
+      });
+
+      const tbody = document.getElementById("tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="12">🔍 Nggak ada item yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((it, i) => {
+        const esbText = it.esb === null || it.esb === "" ? "-" : it.esb;
+        const selText = it.selisih === null || it.selisih === "" ? "-" : it.selisih;
+        const catIcon = it.kategori === "UNIFORM" ? "👕" : "🧰";
+        const disabled = busy || it.aktual <= 0 ? "disabled" : "";
+        return `
+          <tr class="${rowClass(it.computedStatus)}">
+            <td>${i + 1}</td>
+            <td><strong>${it.namaAset}</strong></td>
+            <td>${catIcon} ${it.kategori}</td>
+            <td class="num">${esbText}</td>
+            <td class="num">${it.deduc}</td>
+            <td class="num">${it.ij}</td>
+            <td class="num">${it.display}</td>
+            <td class="num">${it.buffer}</td>
+            <td class="num"><strong>${it.aktual}</strong></td>
+            <td class="num">${selText}</td>
+            <td>${statusBadge(it.computedStatus)}</td>
+            <td>
+              <button class="btn-deduct" ${disabled} onclick="doDeduct(${it.row}, '${String(it.namaAset).replace(/'/g, "\\'")}')">
+                ⚡ Deduct -1
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function doDeduct(row, namaAset) {
+      if (busy) return;
+      busy = true;
+      render();
+      try {
+        const pic = document.getElementById("picInput").value.trim() || "Web Tim";
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "deduct", row, namaAset, qty: 1, pic })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Gagal deduct");
+        showToast(`⚡ ${namaAset}: DEDUC +1 ✅`);
+        await loadData();
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      } finally {
+        busy = false;
+        render();
+      }
+    }
+
+    async function doUndo() {
+      if (busy) return;
+      busy = true;
+      document.getElementById("undoBtn").disabled = true;
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "undo" })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Gagal undo");
+        showToast(`↩️ Undo ${json.namaAset || "terakhir"} berhasil`);
+        await loadData();
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      } finally {
+        busy = false;
+        document.getElementById("undoBtn").disabled = false;
+        render();
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
