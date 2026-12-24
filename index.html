@@ -122,7 +122,7 @@
     }
     .modal h3 { margin: 0 0 6px; font-size: 1.05rem; }
     .modal label { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
-    .modal input[type="number"], .modal input[type="text"] { width: 100%; }
+    .modal input[type="number"], .modal input[type="text"], .modal select { width: 100%; }
     .check-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.85rem; }
     .modal-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
@@ -239,13 +239,18 @@
     <div class="modal">
       <h3>🧾 Input IJ (Item Masuk / Koreksi)</h3>
       <div class="meta" id="ijItemName">-</div>
+      <label for="ijMode">Jenis IJ</label>
+      <select id="ijMode">
+        <option value="plus">+ IJ (Tambah / Masuk)</option>
+        <option value="minus">- IJ (Kurang / Koreksi)</option>
+      </select>
       <label for="ijQty">Jumlah IJ</label>
       <input id="ijQty" type="number" min="1" value="1" />
       <label for="ijNote">Catatan / No. SJ (opsional)</label>
       <input id="ijNote" type="text" placeholder="Contoh: Restock dari pusat / SJ-12" />
       <label class="check-row">
         <input id="ijAddBuffer" type="checkbox" />
-        <span>Sekalian tambah ke BUFFER (+qty)</span>
+        <span>Sekalian sesuaikan BUFFER (±qty)</span>
       </label>
       <div class="modal-btns">
         <button onclick="closeIjModal()">Batal</button>
@@ -485,6 +490,7 @@
     function openIjModal(row, namaAset) {
       ijTarget = { row, namaAset };
       document.getElementById("ijItemName").textContent = namaAset;
+      document.getElementById("ijMode").value = "plus";
       document.getElementById("ijQty").value = 1;
       document.getElementById("ijNote").value = "";
       document.getElementById("ijAddBuffer").checked = false;
@@ -498,6 +504,7 @@
 
     async function submitIj() {
       if (!ijTarget || busy) return;
+      const ijMode = document.getElementById("ijMode").value;
       const qty = Math.max(1, parseInt(document.getElementById("ijQty").value || "1", 10));
       const note = document.getElementById("ijNote").value.trim();
       const addToBuffer = document.getElementById("ijAddBuffer").checked;
@@ -509,11 +516,21 @@
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "addIj", row: ijTarget.row, namaAset: ijTarget.namaAset, qty, note, addToBuffer, pic })
+          body: JSON.stringify({
+            action: "addIj",
+            ijMode,
+            row: ijTarget.row,
+            namaAset: ijTarget.namaAset,
+            qty,
+            note,
+            addToBuffer,
+            pic
+          })
         });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || "Gagal simpan IJ");
-        toast(`🧾 ${ijTarget.namaAset}: IJ +${qty} oleh ${pic}`);
+        const sign = ijMode === "minus" ? "-" : "+";
+        toast(`🧾 ${ijTarget.namaAset}: IJ ${sign}${qty} oleh ${pic}`);
         closeIjModal();
         await loadData();
       } catch (err) {
